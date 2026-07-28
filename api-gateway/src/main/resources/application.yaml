@@ -1,0 +1,104 @@
+server:
+  port: ${GATEWAY_PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: api-gateway
+
+  reactor:
+    context-propagation: auto
+
+  r2dbc:
+    url: r2dbc:postgresql://${USERS_DB_HOST:localhost}:${USERS_DB_PORT:5433}/${USERS_DB_NAME:users_db}
+    username: ${USERS_DB_USER:admin}
+    password: ${USERS_DB_PASSWORD:admin}
+    pool:
+      enabled: true
+      initial-size: 5
+      max-size: 20
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:redis6379}
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: inventory-service-route
+              uri: http://localhost:${INVENTORY_PORT:8081}
+              predicates:
+                - Path=/api/products/**
+
+            - id: notification-service-route
+              uri: http://localhost:${NOTIFICATION_PORT:8082}
+              predicates:
+                - Path=/api/orders/**
+
+            - id: order-service-route
+              uri: http://localhost:${ORDER_PORT:8083}
+              predicates:
+                - Path=/api/order/**
+
+  grpc:
+    server:
+      port: ${GRPC_GATEWAY_PORT:9095}
+      negotiation-type: plaintext
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+springdoc:
+  swagger-ui:
+    path: /docs
+    use-root-path: true
+    urls:
+      - name: API Gateway
+        url: /docs-json
+      - name: Inventory Service
+        url: http://localhost:${INVENTORY_PORT:8081}/docs-json
+      - name: Notification Service
+        url: http://localhost:${NOTIFICATION_PORT:8082}/docs-json
+      - name: Order Service
+        url: http://localhost:${ORDER_PORT:8083}/docs-json
+  api-docs:
+    path: /docs-json
+
+management:
+  server:
+    port: 9080
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - info
+          - metrics
+          - prometheus
+
+  endpoint:
+    health:
+      show-details: always
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+jwt:
+  secret: ${JWT_SECRET:f136487323b05f5d608640747e52a4616cc5bb19198d1f414ddbd748268d32b9}
+  access-ttl-hours: ${JWT_ACCESS_TTL:5m}
+  refresh-ttl-days: ${JWT_REFRESH_TTL:7d}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    org.springframework.http.server.reactive: DEBUG
+    org.springframework.web.reactive: DEBUG
+    org.springframework.security: TRACE
+    reactor.netty: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} – [%X{correlationId}] %msg%n"

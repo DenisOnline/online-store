@@ -1,0 +1,72 @@
+server:
+  port: ${ORDER_PORT:8083}
+
+app:
+  kafka:
+    topics: order-topic
+
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+
+  application:
+    name: order-service
+
+  datasource:
+    url: jdbc:postgresql://${ORDERS_DB_HOST:localhost}:${ORDERS_DB_PORT:5435}/${ORDERS_DB_NAME:orders_db}
+    username: ${ORDERS_DB_USER:admin}
+    password: ${ORDERS_DB_PASSWORD:admin}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+  grpc:
+    server:
+      enabled: false
+    client:
+      inventory-service:
+        address: static://localhost:${GRPC_INVENTORY_PORT:9091}
+        negotiation-type: plaintext
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: order-service-group
+    producer:
+      properties:
+        enable.idempotence: true
+
+retryabletask:
+  limit: 100
+  timeoutInSeconds: 60
+  schedulerRate: 5000
+
+management:
+  server:
+    port: 9083
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - info
+          - prometheus
+
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} – [X-Correlation-Id: %X{correlationId}] %msg%n"

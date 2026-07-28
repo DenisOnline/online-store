@@ -1,0 +1,70 @@
+server:
+  port: ${INVENTORY_PORT:8081}
+
+app:
+  kafka:
+    topics: order-topic
+
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.r2dbc.R2dbcDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+
+  application:
+    name: inventory-service
+
+  reactor:
+    context-propagation: auto
+
+  profiles:
+    include: commons
+
+  datasource:
+    url: jdbc:postgresql://${PRODUCTS_DB_HOST:localhost}:${PRODUCTS_DB_PORT:5434}/${PRODUCTS_DB_NAME:products_db}
+    username: ${PRODUCTS_DB_USER:admin}
+    password: ${PRODUCTS_DB_PASSWORD:admin}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  grpc:
+    server:
+      port: ${GRPC_INVENTORY_PORT:9091}
+      negotiation-type: plaintext
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: inventory-service-group
+
+management:
+  server:
+    port: 9081
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - info
+          - prometheus
+
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} – [X-Correlation-Id: %X{correlationId}] %msg%n"

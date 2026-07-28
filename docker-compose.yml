@@ -1,0 +1,245 @@
+version: '3.8'
+
+services:
+  users-postgres-db:
+    image: postgres:15
+    container_name: users-db-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${USERS_DB_NAME:?message}
+      POSTGRES_USER: ${USERS_DB_USER:?message}
+      POSTGRES_PASSWORD: ${USERS_DB_PASSWORD:?message}
+    ports:
+      - "${USERS_DB_PORT:?message}:5432"
+    volumes:
+      - users_pg_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+    env_file:
+      - .env
+
+  products-postgres-db:
+    image: postgres:15
+    container_name: products-db-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PRODUCTS_DB_NAME:?message}
+      POSTGRES_USER: ${PRODUCTS_DB_USER:?message}
+      POSTGRES_PASSWORD: ${PRODUCTS_DB_PASSWORD:?message}
+    ports:
+      - "${PRODUCTS_DB_PORT:?message}:5432"
+    volumes:
+      - products_pg_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+    env_file:
+      - .env
+
+  orders-postgres-db:
+    image: postgres:15
+    container_name: orders-db-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${ORDERS_DB_NAME:?message}
+      POSTGRES_USER: ${ORDERS_DB_USER:?message}
+      POSTGRES_PASSWORD: ${ORDERS_DB_PASSWORD:?message}
+    ports:
+      - "${ORDERS_DB_PORT:?message}:5432"
+    volumes:
+      - orders_pg_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+    env_file:
+      - .env
+
+  notification-postgres-db:
+    image: postgres:15
+    container_name: notification-db-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${NOTIFICATION_DB_NAME:?message}
+      POSTGRES_USER: ${NOTIFICATION_DB_USER:?message}
+      POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?message}
+    ports:
+      - "${NOTIFICATION_DB_PORT:?message}:5432"
+    volumes:
+      - notification_pg_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+    env_file:
+      - .env
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:6.2.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+    ports:
+      - "2181:2181"
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  kafka:
+    image: confluentinc/cp-kafka:6.2.0
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_INTERNAL://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  kafbat-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    container_name: kafbat-ui
+    ports:
+      - "8084:8080"
+    environment:
+      DYNAMIC_CONFIG_ENABLED: "true"
+      KAFKA_CLUSTERS_0_NAME: "local-kafka-cluster"
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: "kafka:29092"
+      KAFKA_CLUSTERS_0_ZOOKEEPER: "zookeeper:2181"
+    depends_on:
+      - kafka
+      - zookeeper
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:?message}:6379"
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?message}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "-a", "${REDIS_PASSWORD:?message}", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    env_file:
+      - .env
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: redis-commander
+    restart: unless-stopped
+    ports:
+      - "8085:8081"
+    environment:
+      - REDIS_HOSTS=local:redis:${REDIS_PORT:?message}:0:${REDIS_PASSWORD:?message}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "--spider", "http://localhost:8081" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    env_file:
+      - .env
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    container_name: elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    networks:
+      - microservices-network
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q '\"status\":\"green\"\\|\"status\":\"yellow\"'" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.15.0
+    container_name: logstash
+    restart: unless-stopped
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+    ports:
+      - "5000:5000"
+    environment:
+      - "LS_JAVA_OPTS=-Xms256m -Xmx256m"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - microservices-network
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.0
+    container_name: kibana
+    restart: unless-stopped
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - microservices-network
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - microservices-network
+
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - microservices-network
+
+volumes:
+  products_pg_data:
+  users_pg_data:
+  orders_pg_data:
+  notification_pg_data:
+  redis_data:
+    driver: local
+  es_data:
+    driver: local
+  prometheus_data:
+  grafana_data:
+
+networks:
+  microservices-network:
+    driver: bridge

@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "ru.pet.project.shulzhenko.grpc";
+option java_outer_classname = "InventoryProto";
+
+service ProductService {
+  rpc checkAvailability (GrpcProductsRequest) returns (GrpcProductsResponse);
+}
+
+message GrpcProductsRequest {
+  repeated GrpcProductItem products = 1;
+}
+
+message GrpcProductItem {
+  string product_id = 1;
+  int32 quantity = 2;
+}
+
+message GrpcProductsResponse {
+  repeated GrpcProduct products = 1;
+}
+
+message GrpcProduct {
+  string product_id = 1;
+  string name = 2;
+  int32 quantity = 3;
+  int32 reserved = 4;
+  double price = 5;
+  double sale = 6;
+}
