@@ -1,0 +1,661 @@
+{
+  "info": {
+    "_postman_id": "fb34fcf2-b655-42f7-9cc1-45decfb1cd58",
+    "name": "online-store",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "26812427"
+  },
+  "item": [
+    {
+      "name": "api-getway",
+      "item": [
+        {
+          "name": "auth",
+          "item": [
+            {
+              "name": "/api/auth/register",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"username\" : \"denis.shulzhenko.serg@gmail.com\",\r\n    \"password\": \"123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{api_gateway}}/api/auth/register",
+                  "host": [
+                    "{{api_gateway}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "/api/auth/login",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"username\" : \"ShulzhenkoDS@yandex.ru\",\r\n    \"password\": \"1234\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{api_gateway}}/api/auth/login",
+                  "host": [
+                    "{{api_gateway}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "/api/auth/refresh",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"refreshToken\" : \"{{supabase_service_role_api_key_0vjw}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{api_gateway}}/api/auth/refresh",
+                  "host": [
+                    "{{api_gateway}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "users",
+          "item": [
+            {
+              "name": "/api/users/me",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{api_gateway}}/api/users/me",
+                  "host": [
+                    "{{api_gateway}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "/api/users/all",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{api_gateway}}/api/users/all",
+                  "host": [
+                    "{{api_gateway}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "all"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "/api/users/{id}",
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"refreshToken\" : \"{{supabase_service_role_api_key_1389}}\"\r\n}"
+                },
+                "url": {
+                  "raw": "{{api_gateway}}/api/users/00be509e-2dc5-458d-95e1-c5c72f0d57f5",
+                  "host": [
+                    "{{api_gateway}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "00be509e-2dc5-458d-95e1-c5c72f0d57f5"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "/api/users/{id}",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"email\" : \"michaeail.com\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{api_gateway}}/api/users/8f3907c0-1081-4377-838c-74f65393abb0",
+                  "host": [
+                    "{{api_gateway}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "8f3907c0-1081-4377-838c-74f65393abb0"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "/api/users/{id}",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"refreshToken\" : \"{{supabase_service_role_api_key_1389}}\"\r\n}"
+                },
+                "url": {
+                  "raw": "{{api_gateway}}/api/users/20338f3b-4f40-4c94-986b-e47bfbffd065",
+                  "host": [
+                    "{{api_gateway}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "20338f3b-4f40-4c94-986b-e47bfbffd065"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{jwt_token}}",
+                "type": "string"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "inventory-service",
+      "item": [
+        {
+          "name": "/api/products",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_gateway}}/api/products",
+              "host": [
+                "{{api_gateway}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "/api/products/{id}",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_gateway}}/api/products/63a3a324-d42b-430f-9c9b-0c65b1cf485b",
+              "host": [
+                "{{api_gateway}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "63a3a324-d42b-430f-9c9b-0c65b1cf485b"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "/api/products",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\" : \"нОЖ кс ГО\",\r\n    \"quantity\" : \"4\",\r\n    \"price\" : \"10000.00\",\r\n    \"sale\" : \"75.00\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_gateway}}/api/products",
+              "host": [
+                "{{api_gateway}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "/api/products/{id}",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{api_gateway}}/api/products/47318e35-6121-4691-8ca2-bf08de80616c",
+              "host": [
+                "{{api_gateway}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "47318e35-6121-4691-8ca2-bf08de80616c"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{jwt_token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "order-service",
+      "item": [
+        {
+          "name": "/api/orders",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"description\": \"на, д. 5, квфыыыываываыавываываываывфывфв. 80\",\r\n  \"orderItemDtoRequests\": [\r\n    {\r\n        \"productId\": \"4e2e8a52-9c7b-4818-9b4d-c92a06fe9750\",\r\n        \"quantity\": 2\r\n    }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_gateway}}/api/order",
+              "host": [
+                "{{api_gateway}}"
+              ],
+              "path": [
+                "api",
+                "order"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "notification-service",
+      "item": [
+        {
+          "name": "/api/orders/all",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_gateway}}/api/orders/all",
+              "host": [
+                "{{api_gateway}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "all"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "/api/orders/by-order/",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_gateway}}/api/orders/by-order/845cc2bc-1ae3-4134-93e4-d4ad3dc8d6d3",
+              "host": [
+                "{{api_gateway}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "by-order",
+                "845cc2bc-1ae3-4134-93e4-d4ad3dc8d6d3"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "/api/orders/by-user/",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_gateway}}/api/orders/by-user/645f8990-74fa-4048-bf88-e5179f8b984f",
+              "host": [
+                "{{api_gateway}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "by-user",
+                "645f8990-74fa-4048-bf88-e5179f8b984f"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "jwt_token",
+      "secret": true
+    },
+    {
+      "key": "api_gateway",
+      "value": ""
+    },
+    {
+      "key": "supabase_service_role_api_key_0vjw",
+      "secret": true
+    },
+    {
+      "key": "supabase_service_role_api_key_1389",
+      "secret": true
+    }
+  ]
+}

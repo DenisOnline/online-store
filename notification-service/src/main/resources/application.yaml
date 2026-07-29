@@ -1,0 +1,77 @@
+server:
+  port: ${NOTIFICATION_PORT:8082}
+
+app:
+  kafka:
+    topics: notification-topic
+
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+
+  application:
+    name: notification-service
+
+  r2dbc:
+    url: r2dbc:postgresql://${NOTIFICATION_DB_HOST:localhost}:${NOTIFICATION_DB_PORT:5436}/${NOTIFICATION_DB_NAME:notification_db}
+    username: ${NOTIFICATION_DB_USER:admin}
+    password: ${NOTIFICATION_DB_PASSWORD:admin}
+    pool:
+      initial-size: 10
+      max-size: 20
+      max-idle-time: 30m
+      validation-query: SELECT 1
+
+  grpc:
+    server:
+      enabled: false
+    client:
+      user-service:
+        address: static://localhost:${GRPC_GATEWAY_PORT:9095}
+        negotiation-type: plaintext
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: notification-service-group
+
+  mail:
+    host: ${EMAIL_HOST:smtp.yandex.ru}
+    port: ${EMAIL_PORT:465}
+    username: ${EMAIL_USERNAME:den.shulzhenko.serg@yandex.ru}
+    password: ${EMAIL_PASSWORD:apmklukichjxvhew}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+
+management:
+  server:
+    port: 9082
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - info
+          - prometheus
+
+  endpoint:
+    health:
+      show-details: always
+
+retryable-task:
+  max-retry-count: 5
+
+logging:
+  level:
+    org.springframework.r2dbc.core: DEBUG
+    io.grpc: DEBUG
+    io.grpc.netty: DEBUG
