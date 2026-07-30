@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: db/sql/001-create-notification-table.sql
+      relativeToChangelogFile: true

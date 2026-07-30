@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "ru.pet.project.shulzhenko.grpc";
+option java_outer_classname = "UserProto";
+
+service UserService {
+  rpc getEmailById (GrpcUserRequest) returns (GrpcUserResponse);
+}
+
+message GrpcUserRequest {
+  string user_id = 1;
+}
+
+message GrpcUserResponse {
+  string email = 1;
+}
