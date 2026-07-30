@@ -1,5 +1,5 @@
 server:
-  port: ${INVENTORY_PORT:8081}
+  port: ${INVENTORY_PORT}
 
 app:
   kafka:
@@ -23,9 +23,9 @@ spring:
     include: commons
 
   datasource:
-    url: jdbc:postgresql://${PRODUCTS_DB_HOST:localhost}:${PRODUCTS_DB_PORT:5434}/${PRODUCTS_DB_NAME:products_db}
-    username: ${PRODUCTS_DB_USER:admin}
-    password: ${PRODUCTS_DB_PASSWORD:admin}
+    url: jdbc:postgresql://${PRODUCTS_DB_HOST}:${PRODUCTS_DB_PORT}/${PRODUCTS_DB_NAME}
+    username: ${PRODUCTS_DB_USER}
+    password: ${PRODUCTS_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -39,11 +39,11 @@ spring:
 
   grpc:
     server:
-      port: ${GRPC_INVENTORY_PORT:9091}
+      port: ${GRPC_INVENTORY_PORT}
       negotiation-type: plaintext
 
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
     consumer:
       group-id: inventory-service-group
 

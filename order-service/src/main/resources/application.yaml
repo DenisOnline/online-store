@@ -1,5 +1,5 @@
 server:
-  port: ${ORDER_PORT:8083}
+  port: ${ORDER_PORT}
 
 app:
   kafka:
@@ -14,9 +14,9 @@ spring:
     name: order-service
 
   datasource:
-    url: jdbc:postgresql://${ORDERS_DB_HOST:localhost}:${ORDERS_DB_PORT:5435}/${ORDERS_DB_NAME:orders_db}
-    username: ${ORDERS_DB_USER:admin}
-    password: ${ORDERS_DB_PASSWORD:admin}
+    url: jdbc:postgresql://${ORDERS_DB_HOST}:${ORDERS_DB_PORT}/${ORDERS_DB_NAME}
+    username: ${ORDERS_DB_USER}
+    password: ${ORDERS_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -33,11 +33,11 @@ spring:
       enabled: false
     client:
       inventory-service:
-        address: static://localhost:${GRPC_INVENTORY_PORT:9091}
+        address: static://localhost:${GRPC_INVENTORY_PORT}
         negotiation-type: plaintext
 
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
     consumer:
       group-id: order-service-group
     producer:

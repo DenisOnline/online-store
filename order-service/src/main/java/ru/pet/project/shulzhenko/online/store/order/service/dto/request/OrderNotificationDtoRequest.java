@@ -1,9 +1,3 @@
-/**
- * @ClassName OrderNotificationDtoRequest
- * @Description TODO (здесь можно кратко описать, что делает класс)
- * @Author ShulzhenkoDS
- * @Version 1.0
- */
 package ru.pet.project.shulzhenko.online.store.order.service.dto.request;
 
 import lombok.AllArgsConstructor;

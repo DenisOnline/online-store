@@ -33,7 +33,6 @@ import java.lang.annotation.Target;
                 )
         }
 )
-//TODO: посмотреть, может это все нахуй удалить, не нравиться мне такое большое кол-во аннотаций
 @ApiDocumentationValidationFailedResponse400
 @ApiDocumentationJwtValidationFailedResponse400
 @ApiDocumentationNoPermissionResponse403

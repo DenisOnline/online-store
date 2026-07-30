@@ -1,5 +1,5 @@
 server:
-  port: ${GATEWAY_PORT:8080}
+  port: ${GATEWAY_PORT}
   forward-headers-strategy: framework
 
 spring:
@@ -10,9 +10,9 @@ spring:
     context-propagation: auto
 
   r2dbc:
-    url: r2dbc:postgresql://${USERS_DB_HOST:localhost}:${USERS_DB_PORT:5433}/${USERS_DB_NAME:users_db}
-    username: ${USERS_DB_USER:admin}
-    password: ${USERS_DB_PASSWORD:admin}
+    url: r2dbc:postgresql://${USERS_DB_HOST}:${USERS_DB_PORT}/${USERS_DB_NAME}
+    username: ${USERS_DB_USER}
+    password: ${USERS_DB_PASSWORD}
     pool:
       enabled: true
       initial-size: 5
@@ -20,9 +20,9 @@ spring:
 
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:redis6379}
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
 
   cloud:
     gateway:
@@ -30,27 +30,27 @@ spring:
         webflux:
           routes:
             - id: inventory-service-route
-              uri: http://localhost:${INVENTORY_PORT:8081}
+              uri: http://localhost:${INVENTORY_PORT}
               predicates:
                 - Path=/api/products/**
 
             - id: notification-service-route
-              uri: http://localhost:${NOTIFICATION_PORT:8082}
+              uri: http://localhost:${NOTIFICATION_PORT}
               predicates:
                 - Path=/api/orders/**
 
             - id: order-service-route
-              uri: http://localhost:${ORDER_PORT:8083}
+              uri: http://localhost:${ORDER_PORT}
               predicates:
                 - Path=/api/order/**
 
   grpc:
     server:
-      port: ${GRPC_GATEWAY_PORT:9095}
+      port: ${GRPC_GATEWAY_PORT}
       negotiation-type: plaintext
 
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
 
 springdoc:
   swagger-ui:
@@ -60,11 +60,11 @@ springdoc:
       - name: API Gateway
         url: /docs-json
       - name: Inventory Service
-        url: http://localhost:${INVENTORY_PORT:8081}/docs-json
+        url: http://localhost:${INVENTORY_PORT}/docs-json
       - name: Notification Service
-        url: http://localhost:${NOTIFICATION_PORT:8082}/docs-json
+        url: http://localhost:${NOTIFICATION_PORT}/docs-json
       - name: Order Service
-        url: http://localhost:${ORDER_PORT:8083}/docs-json
+        url: http://localhost:${ORDER_PORT}/docs-json
   api-docs:
     path: /docs-json
 
@@ -89,9 +89,9 @@ management:
       application: ${spring.application.name}
 
 jwt:
-  secret: ${JWT_SECRET:f136487323b05f5d608640747e52a4616cc5bb19198d1f414ddbd748268d32b9}
-  access-ttl-hours: ${JWT_ACCESS_TTL:5m}
-  refresh-ttl-days: ${JWT_REFRESH_TTL:7d}
+  secret: ${JWT_SECRET}
+  access-ttl-hours: ${JWT_ACCESS_TTL}
+  refresh-ttl-days: ${JWT_REFRESH_TTL}
 
 logging:
   level:
